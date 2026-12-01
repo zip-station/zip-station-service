@@ -39,6 +39,7 @@ public class TicketsController : BaseController
     private readonly IMaxEnrichmentService _maxEnrichmentService;
     private readonly IMaxTaskRepository _maxTaskRepository;
     private readonly IUserLookupService _userLookupService;
+    private readonly ICustomerRepository _customerRepository;
 
     public TicketsController(
         ILogger<TicketsController> logger,
@@ -58,7 +59,8 @@ public class TicketsController : BaseController
         IMongoDatabase database,
         IMaxEnrichmentService maxEnrichmentService,
         IMaxTaskRepository maxTaskRepository,
-        IUserLookupService userLookupService)
+        IUserLookupService userLookupService,
+        ICustomerRepository customerRepository)
     {
         _logger = logger;
         _ticketRepository = ticketRepository;
@@ -78,6 +80,7 @@ public class TicketsController : BaseController
         _maxEnrichmentService = maxEnrichmentService;
         _maxTaskRepository = maxTaskRepository;
         _userLookupService = userLookupService;
+        _customerRepository = customerRepository;
     }
 
     [HttpGet]
@@ -263,24 +266,24 @@ public class TicketsController : BaseController
             var currentUser = await _userRepository.GetByFirebaseUserIdAsync(_appUser.UserId!);
             ticket.CreatedByUserId = currentUser?.Id;
 
+            // Get or create the customer record (same as the intake paths)
+            var customer = await ManualTicketHelper.GetOrCreateCustomerAsync(
+                _customerRepository, companyId, request.ProjectId, request.CustomerEmail, request.CustomerName);
+            if (customer != null)
+            {
+                ticket.CustomerEmail = customer.Email;
+                ticket.CustomerName = string.IsNullOrWhiteSpace(request.CustomerName) ? customer.Name : request.CustomerName.Trim();
+            }
+
+            var hasBody = !string.IsNullOrWhiteSpace(request.Body);
+            if (hasBody)
+                ticket.LastMessageSource = customer != null ? MessageSource.Customer : MessageSource.Agent;
+
             var created = await _ticketRepository.CreateAsync(ticket);
 
-            // Create first message if body provided
-            if (!string.IsNullOrWhiteSpace(request.Body))
+            if (hasBody)
             {
-                var message = new TicketMessage
-                {
-                    TicketId = created.Id,
-                    CompanyId = companyId,
-                    ProjectId = request.ProjectId,
-                    Body = request.Body,
-                    BodyHtml = request.BodyHtml,
-                    IsInternalNote = false,
-                    AuthorUserId = currentUser?.Id,
-                    AuthorName = currentUser?.DisplayName,
-                    AuthorEmail = currentUser?.Email,
-                    Source = MessageSource.Agent
-                };
+                var message = ManualTicketHelper.BuildInitialMessage(created, request.Body!, request.BodyHtml, currentUser);
                 await _ticketMessageRepository.CreateAsync(message);
             }
 
@@ -288,7 +291,7 @@ public class TicketsController : BaseController
             await _auditService.LogAsync(companyId, request.ProjectId, "Created", "Ticket", created.Id, _appUser, $"Subject: {subject}");
 
             // Resolve the customer's external user id (fire-and-forget; service never throws)
-            _ = Task.Run(() => _userLookupService.LookupAndStoreAsync(project, request.CustomerEmail));
+            _ = Task.Run(() => _userLookupService.LookupAndStoreAsync(project, ticket.CustomerEmail));
 
             // Fire alerts asynchronously (don't block the response)
             _ = Task.Run(async () =>
