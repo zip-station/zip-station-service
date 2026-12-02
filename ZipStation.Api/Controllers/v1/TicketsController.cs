@@ -40,6 +40,7 @@ public class TicketsController : BaseController
     private readonly IMaxTaskRepository _maxTaskRepository;
     private readonly IUserLookupService _userLookupService;
     private readonly ICustomerRepository _customerRepository;
+    private readonly ICustomerGateway _customerGateway;
 
     public TicketsController(
         ILogger<TicketsController> logger,
@@ -60,7 +61,8 @@ public class TicketsController : BaseController
         IMaxEnrichmentService maxEnrichmentService,
         IMaxTaskRepository maxTaskRepository,
         IUserLookupService userLookupService,
-        ICustomerRepository customerRepository)
+        ICustomerRepository customerRepository,
+        ICustomerGateway customerGateway)
     {
         _logger = logger;
         _ticketRepository = ticketRepository;
@@ -81,6 +83,7 @@ public class TicketsController : BaseController
         _maxTaskRepository = maxTaskRepository;
         _userLookupService = userLookupService;
         _customerRepository = customerRepository;
+        _customerGateway = customerGateway;
     }
 
     [HttpGet]
@@ -203,11 +206,26 @@ public class TicketsController : BaseController
                 PopulateAttachmentUrls(messages, messageResponses, project?.Settings?.FileStorage);
             }
 
+            // Include the customer record (external user id, tags, properties) for callers allowed to see
+            // customers, so the UI, Max and MCP agents get it alongside the ticket.
+            CustomerResponse? customerResponse = null;
+            if (!string.IsNullOrWhiteSpace(ticket.CustomerEmail))
+            {
+                var customerGatewayResponse = await _customerGateway.CanGetCustomerAsync(companyId);
+                if (customerGatewayResponse.ResponseStatus == GatewayResponseCodes.Ok)
+                {
+                    var customer = await _customerRepository.GetByEmailAndProjectAsync(ticket.CustomerEmail, ticket.ProjectId);
+                    if (customer != null && customer.CompanyId == companyId)
+                        customerResponse = _mapper.Map<CustomerResponse>(customer);
+                }
+            }
+
             return Ok(new TicketDetailResponse
             {
                 Ticket = _mapper.Map<TicketResponse>(ticket),
                 Messages = messageResponses,
-                LinkedTickets = _mapper.Map<List<TicketResponse>>(linkedTickets)
+                LinkedTickets = _mapper.Map<List<TicketResponse>>(linkedTickets),
+                Customer = customerResponse
             });
         }
         catch (Exception ex)
