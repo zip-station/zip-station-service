@@ -301,7 +301,7 @@ public class TicketsController : BaseController
 
             if (hasBody)
             {
-                var message = ManualTicketHelper.BuildInitialMessage(created, request.Body!, request.BodyHtml, currentUser);
+                var message = ManualTicketHelper.BuildInitialMessage(created, request.Body!, request.BodyHtml, currentUser, _appUser.Pat);
                 await _ticketMessageRepository.CreateAsync(message);
             }
 
@@ -367,6 +367,8 @@ public class TicketsController : BaseController
                 AuthorUserId = currentUser?.Id,
                 AuthorName = currentUser?.DisplayName,
                 AuthorEmail = currentUser?.Email,
+                ViaTokenId = _appUser.Pat?.Id,
+                ViaTokenName = _appUser.Pat?.Name,
                 Source = MessageSource.Agent
             };
 

@@ -57,6 +57,15 @@ public class KanbanCard : BaseEntity
 
     public List<string> LinkedTicketIds { get; set; } = new();
 
+    /// Set when the card was created through a personal access token (a bot acting for the user).
+    [DoNotChangeOnPatch]
+    [BsonIgnoreIfNull]
+    public string? ViaTokenId { get; set; }
+
+    [DoNotChangeOnPatch]
+    [BsonIgnoreIfNull]
+    public string? ViaTokenName { get; set; }
+
     /// Sibling of LinkedTicketIds for card→card links. Populated manually by the maintainer
     /// AND appended automatically by Max enrichment when it spots related stories.
     public List<string> LinkedStoryIds { get; set; } = new();

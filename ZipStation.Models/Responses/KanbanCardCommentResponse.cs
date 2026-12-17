@@ -9,6 +9,8 @@ public class KanbanCardCommentResponse
     public KanbanCommentType Type { get; set; }
     public string? AuthorUserId { get; set; }
     public string? AuthorName { get; set; }
+    public string? ViaTokenId { get; set; }
+    public string? ViaTokenName { get; set; }
     public string BodyHtml { get; set; } = string.Empty;
     public List<MessageAttachmentResponse>? Attachments { get; set; }
     public long CreatedOnDateTime { get; set; }

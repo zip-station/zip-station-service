@@ -51,7 +51,8 @@ public static class ManualTicketHelper
         Ticket ticket,
         string body,
         string? bodyHtml,
-        User? agent)
+        User? agent,
+        PatContext? pat = null)
     {
         var fromCustomer = !string.IsNullOrWhiteSpace(ticket.CustomerEmail);
         return new TicketMessage
@@ -65,6 +66,8 @@ public static class ManualTicketHelper
             AuthorUserId = fromCustomer ? null : agent?.Id,
             AuthorName = fromCustomer ? ticket.CustomerName : agent?.DisplayName,
             AuthorEmail = fromCustomer ? ticket.CustomerEmail : agent?.Email,
+            ViaTokenId = fromCustomer ? null : pat?.Id,
+            ViaTokenName = fromCustomer ? null : pat?.Name,
             Source = fromCustomer ? MessageSource.Customer : MessageSource.Agent
         };
     }

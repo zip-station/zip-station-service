@@ -26,6 +26,8 @@ public class KanbanCardResponse
     public long UpdatedOnDateTime { get; set; }
     public string? CreatedByUserId { get; set; }
     public string? UpdatedByUserId { get; set; }
+    public string? ViaTokenId { get; set; }
+    public string? ViaTokenName { get; set; }
     public List<KanbanCardExternalSourceResponse> ExternalSources { get; set; } = new();
     public List<MessageAttachmentResponse>? Attachments { get; set; }
 }

@@ -23,6 +23,15 @@ public class KanbanCardComment : BaseEntity
     [BsonIgnoreIfNull]
     public string? AuthorName { get; set; }
 
+    /// Set when the comment was written through a personal access token (a bot acting for the user).
+    [DoNotChangeOnPatch]
+    [BsonIgnoreIfNull]
+    public string? ViaTokenId { get; set; }
+
+    [DoNotChangeOnPatch]
+    [BsonIgnoreIfNull]
+    public string? ViaTokenName { get; set; }
+
     public string BodyHtml { get; set; } = string.Empty;
 
     [BsonIgnoreIfNull]
