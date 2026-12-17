@@ -67,6 +67,7 @@ public class PatAuthenticationHandler : AuthenticationHandler<AuthenticationSche
             new Claim("user_id", user.FirebaseUserId),
             new Claim("pat_id", pat.Id),
             new Claim("pat_company_id", pat.CompanyId),
+            new Claim("pat_name", pat.Name ?? string.Empty),
         };
         var identity = new ClaimsIdentity(claims, SchemeName);
         var principal = new ClaimsPrincipal(identity);

@@ -32,6 +32,16 @@ public class TicketMessage : BaseEntity
     [BsonIgnoreIfNull]
     public string? AuthorEmail { get; set; }
 
+    /// Set when the message was written through a personal access token (a bot acting for the user).
+    /// Display only: AuthorName/AuthorEmail stay the user's so outgoing email still reads as them.
+    [DoNotChangeOnPatch]
+    [BsonIgnoreIfNull]
+    public string? ViaTokenId { get; set; }
+
+    [DoNotChangeOnPatch]
+    [BsonIgnoreIfNull]
+    public string? ViaTokenName { get; set; }
+
     public MessageSource Source { get; set; } = MessageSource.Agent;
 
     [BsonIgnoreIfNull]

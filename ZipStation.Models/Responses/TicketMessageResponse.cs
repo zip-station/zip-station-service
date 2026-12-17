@@ -12,6 +12,8 @@ public class TicketMessageResponse
     public string? AuthorUserId { get; set; }
     public string? AuthorName { get; set; }
     public string? AuthorEmail { get; set; }
+    public string? ViaTokenId { get; set; }
+    public string? ViaTokenName { get; set; }
     public MessageSource Source { get; set; }
     public MessageSendStatus SendStatus { get; set; }
     public string? SendError { get; set; }

@@ -336,6 +336,8 @@ public class KanbanBoardController : BaseController
                 AssignedToUserId = request.AssignedToUserId,
                 LinkedTicketIds = request.LinkedTicketIds ?? new List<string>(),
                 CreatedByUserId = currentUser?.Id,
+                ViaTokenId = _appUser.Pat?.Id,
+                ViaTokenName = _appUser.Pat?.Name,
                 ResolvedOnDateTime = status == KanbanStoryStatus.Resolved ? now : 0,
             };
 
@@ -754,6 +756,8 @@ public class KanbanBoardController : BaseController
                 Type = KanbanCommentType.User,
                 AuthorUserId = currentUser?.Id,
                 AuthorName = currentUser?.DisplayName,
+                ViaTokenId = _appUser.Pat?.Id,
+                ViaTokenName = _appUser.Pat?.Name,
                 BodyHtml = request.BodyHtml,
             };
 
